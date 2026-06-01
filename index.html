@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSA Notes — Arrays &amp; 2D Matrix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@300;400;500;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #faf8f4;
+  --bg2:       #ffffff;
+  --bg3:       #f2f0eb;
+  --border:    rgba(0,0,0,0.08);
+  --border2:   rgba(0,0,0,0.14);
+  --text:      #1a1916;
+  --muted:     #8a8780;
+  --amber:     #b85c00;
+  --teal:      #0f7a62;
+  --red:       #c43030;
+  --blue:      #2a5fc4;
+  --purple:    #6b3fa0;
+  --grid-line: rgba(0,0,0,0.04);
+  --mono: 'JetBrains Mono', monospace;
+  --serif: 'DM Serif Display', serif;
+  --sans: 'DM Sans', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.7;
+  min-height: 100vh;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* ── TOP NAV ── */
+nav {
+  position: sticky; top: 0; z-index: 200;
+  background: rgba(250,248,244,0.92);
+  backdrop-filter: blur(14px);
+  border-bottom: 0.5px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 2.5rem; height: 54px;
+}
+.nav-brand { font-family: var(--mono); font-size: 12px; color: var(--amber); letter-spacing: .1em; }
+.nav-chapters { display: flex; gap: 6px; }
+.chapter-btn {
+  font-family: var(--mono); font-size: 11px; letter-spacing: .06em;
+  padding: 5px 14px; border-radius: 6px; border: 0.5px solid var(--border2);
+  background: transparent; cursor: pointer; color: var(--muted);
+  transition: all .2s;
+}
+.chapter-btn.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+/* ── CHAPTER PANELS ── */
+.chapter { display: none; }
+.chapter.active { display: block; }
+
+/* ── HERO ── */
+.hero {
+  max-width: 960px; margin: 0 auto;
+  padding: 5rem 3rem 3.5rem;
+}
+.hero-eyebrow {
+  font-family: var(--mono); font-size: 11px; color: var(--amber);
+  letter-spacing: .16em; text-transform: uppercase;
+  display: flex; align-items: center; gap: 10px; margin-bottom: 1.2rem;
+}
+.hero-eyebrow::before { content:''; width:28px; height:1px; background:var(--amber); }
+.hero h1 {
+  font-family: var(--serif); font-size: clamp(2.6rem, 5.5vw, 4.6rem);
+  line-height: 1.1; margin-bottom: 1.2rem;
+}
+.hero h1 em { font-style: italic; color: var(--amber); }
+.hero p { font-size: 15px; color: var(--muted); max-width: 540px; line-height: 1.85; }
+.hero-meta { display: flex; gap: 16px; margin-top: 1.8rem; flex-wrap: wrap; }
+.meta-tag {
+  font-family: var(--mono); font-size: 11px; padding: 4px 10px;
+  border: 0.5px solid var(--border2); border-radius: 4px; color: var(--muted);
+}
+
+/* ── CHAPTER SUB-NAV (sticky below main nav) ── */
+.sub-nav {
+  position: sticky; top: 54px; z-index: 100;
+  background: rgba(250,248,244,0.92); backdrop-filter: blur(12px);
+  border-bottom: 0.5px solid var(--border);
+  display: flex; gap: 0; overflow-x: auto;
+  padding: 0 2.5rem;
+}
+.sub-nav a {
+  font-family: var(--mono); font-size: 11px; letter-spacing: .06em;
+  color: var(--muted); text-decoration: none; padding: 12px 16px;
+  border-bottom: 2px solid transparent; white-space: nowrap;
+  transition: color .2s, border-color .2s;
+}
+.sub-nav a:hover { color: var(--text); }
+
+/* ── SECTIONS ── */
+.section {
+  max-width: 960px; margin: 0 auto;
+  padding: 2.5rem 3rem 4rem;
+  opacity: 0; transform: translateY(20px);
+  transition: opacity .55s ease, transform .55s ease;
+}
+.section.visible { opacity: 1; transform: none; }
+.section + .section { border-top: 0.5px solid var(--border); }
+
+.sec-header { display: flex; align-items: baseline; gap: 14px; margin-bottom: 1.6rem; }
+.sec-num { font-family: var(--mono); font-size: 11px; color: var(--amber); letter-spacing: .1em; }
+.sec-num.blue { color: var(--blue); }
+.sec-title { font-family: var(--serif); font-size: 1.9rem; line-height: 1.2; }
+.sec-desc { color: var(--muted); font-size: 14px; margin-bottom: 1.4rem; max-width: 600px; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--bg2); border: 0.5px solid var(--border);
+  border-radius: 12px; padding: 1.4rem;
+}
+.card + .card { margin-top: 12px; }
+.card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media(max-width:660px){ .card-grid{ grid-template-columns:1fr; } }
+.card-label {
+  font-family: var(--mono); font-size: 11px; color: var(--muted);
+  letter-spacing: .08em; text-transform: uppercase; margin-bottom: 12px;
+}
+
+/* ── ARRAY DISPLAY ── */
+.arr-row {
+  display: flex; gap: 0; font-family: var(--mono); font-size: 13px;
+  margin: 4px 0; flex-wrap: wrap;
+}
+.arr-cell {
+  min-width: 44px; height: 40px; display: flex; align-items: center;
+  justify-content: center; border: 0.5px solid var(--border2);
+  position: relative; transition: background .25s, color .25s, border-color .2s;
+  font-weight: 500;
+}
+.arr-cell:first-child { border-radius: 6px 0 0 6px; }
+.arr-cell:last-child  { border-radius: 0 6px 6px 0; }
+.arr-cell .idx {
+  position: absolute; top: -18px; font-size: 10px;
+  color: var(--muted); font-weight: 400; left: 50%; transform: translateX(-50%);
+}
+.arr-cell.hl-amber { background: rgba(184,92,0,0.1);  color: var(--amber); border-color: rgba(184,92,0,.3); }
+.arr-cell.hl-teal  { background: rgba(15,122,98,0.1); color: var(--teal);  border-color: rgba(15,122,98,.3); }
+.arr-cell.hl-red   { background: rgba(196,48,48,0.1); color: var(--red);   border-color: rgba(196,48,48,.3); }
+.arr-cell.hl-blue  { background: rgba(42,95,196,0.1); color: var(--blue);  border-color: rgba(42,95,196,.3); }
+.arr-cell.hl-sub   { background: rgba(107,63,160,0.1);color: var(--purple);border-color: rgba(107,63,160,.3); }
+.arr-cell.hl-max   { background: rgba(184,92,0,0.2);  color: var(--amber); border-color: rgba(184,92,0,.5); font-weight:700; }
+.arr-wrap { overflow-x: auto; padding-top: 22px; }
+
+/* ── MATRIX TABLE ── */
+table.mat {
+  border-collapse: collapse; font-family: var(--mono); font-size: 13px; margin: 0 auto;
+}
+table.mat td {
+  width: 42px; height: 38px; text-align: center;
+  border: 0.5px solid rgba(0,0,0,.07);
+  transition: background .25s, color .25s;
+}
+table.mat td.hdr { background: var(--bg3); color: var(--muted); font-size: 11px; font-weight:500; }
+table.mat td.hl-query { background: rgba(184,92,0,.1);  color: var(--amber); border-color:rgba(184,92,0,.3); }
+table.mat td.hl-main  { background: rgba(15,122,98,.12); color: var(--teal);  border-color:rgba(15,122,98,.3); }
+table.mat td.hl-sub   { background: rgba(196,48,48,.1);  color: var(--red);   border-color:rgba(196,48,48,.3); }
+table.mat td.hl-add   { background: rgba(42,95,196,.1);  color: var(--blue);  border-color:rgba(42,95,196,.3); }
+table.mat td.hl-path  { background: rgba(184,92,0,.1);   color: var(--amber); }
+table.mat td.hl-found { background: rgba(15,122,98,.18); color: var(--teal);  border-color:rgba(15,122,98,.4); font-weight:700; }
+table.mat td.hl-start { background: rgba(42,95,196,.12); color: var(--blue);  border-color:rgba(42,95,196,.3); }
+table.mat td.hl-max   { background: rgba(184,92,0,.2);   color: var(--amber); border-color:rgba(184,92,0,.45); font-weight:700; }
+table.mat td.hl-contrib { background:rgba(184,92,0,.15); color:var(--amber);  border-color:rgba(184,92,0,.4); font-weight:700; cursor:pointer; }
+table.mat td.clickable { cursor: pointer; }
+table.mat td.clickable:hover { background: rgba(0,0,0,.04); }
+.mat-wrap { overflow-x: auto; }
+
+/* ── FORMULA ── */
+.formula-block {
+  background: var(--bg3); border: 0.5px solid var(--border);
+  border-left: 2px solid var(--amber); border-radius: 0 8px 8px 0;
+  padding: 11px 15px; font-family: var(--mono); font-size: 13px;
+  line-height: 1.9; margin: 10px 0;
+}
+.formula-block.blue-accent { border-left-color: var(--blue); }
+.formula-block span.g { color: var(--teal); }
+.formula-block span.a { color: var(--amber); }
+.formula-block span.r { color: var(--red); }
+.formula-block span.b { color: var(--blue); }
+.formula-block span.p { color: var(--purple); }
+.formula-block span.m { color: var(--muted); }
+
+/* ── CHIPS ── */
+.chip {
+  display: inline-block; font-family: var(--mono); font-size: 11px;
+  padding: 3px 9px; border-radius: 4px; border: 0.5px solid;
+}
+.chip-amber  { background:rgba(184,92,0,.08);   color:var(--amber);  border-color:rgba(184,92,0,.25); }
+.chip-teal   { background:rgba(15,122,98,.08);  color:var(--teal);   border-color:rgba(15,122,98,.25); }
+.chip-red    { background:rgba(196,48,48,.08);  color:var(--red);    border-color:rgba(196,48,48,.25); }
+.chip-blue   { background:rgba(42,95,196,.08);  color:var(--blue);   border-color:rgba(42,95,196,.25); }
+.chip-purple { background:rgba(107,63,160,.08); color:var(--purple); border-color:rgba(107,63,160,.25); }
+.chip-muted  { background:transparent;          color:var(--muted);  border-color:var(--border2); }
+
+/* ── CONTROLS ── */
+.ctrl-row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+.ctrl-label { font-family:var(--mono); font-size:12px; color:var(--muted); }
+select, input[type=number], input[type=range] {
+  background:var(--bg3); border:0.5px solid var(--border2); border-radius:6px;
+  color:var(--text); font-family:var(--mono); font-size:12px; padding:5px 10px; outline:none;
+}
+input[type=number] { width:72px; }
+input[type=range]  { width:120px; padding:0; cursor:pointer; }
+
+/* ── RESULT ── */
+.result-display { font-family:var(--mono); font-size:22px; font-weight:700; color:var(--amber); }
+.result-label   { font-family:var(--mono); font-size:11px; color:var(--muted); letter-spacing:.08em; text-transform:uppercase; margin-bottom:3px; }
+
+/* ── ALGO STEP LIST ── */
+.algo-step {
+  display:flex; align-items:flex-start; gap:10px;
+  font-family:var(--mono); font-size:13px; color:var(--muted);
+  padding: 6px 0; border-bottom: 0.5px solid var(--border);
+}
+.algo-step:last-child { border-bottom: none; }
+.step-num { min-width:20px; color:var(--border2); }
+.algo-step.active { color:var(--text); }
+.algo-step.active .step-num { color:var(--amber); }
+
+/* ── CONCEPT CARDS ── */
+.concept-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:1.4rem; }
+.concept-card {
+  background:var(--bg2); border:0.5px solid var(--border); border-radius:10px;
+  padding:1.1rem; position:relative; overflow:hidden;
+}
+.concept-card::before {
+  content:''; position:absolute; top:0; left:0; right:0;
+  height:2px; background:var(--amber);
+}
+.concept-card.blue-top::before { background: var(--blue); }
+.concept-card h3 { font-family:var(--mono); font-size:11px; color:var(--amber); letter-spacing:.08em; text-transform:uppercase; margin-bottom:8px; }
+.concept-card.blue-top h3 { color: var(--blue); }
+.concept-card p  { font-size:13px; color:var(--muted); line-height:1.7; }
+.concept-card code { font-family:var(--mono); font-size:12px; color:var(--teal); display:block; margin-top:7px; }
+
+/* ── INFO BOX ── */
+.info-box {
+  background:var(--bg3); border:0.5px solid var(--border); border-radius:8px;
+  padding:14px; min-height:100px; font-family:var(--mono); font-size:13px;
+}
+.info-val { font-size:20px; font-weight:700; color:var(--amber); }
+
+/* ── SEARCH VERDICT ── */
+.verdict {
+  display:inline-flex; align-items:center; gap:6px;
+  font-family:var(--mono); font-size:12px; padding:4px 12px;
+  border-radius:6px; border:0.5px solid;
+}
+.verdict.found  { background:rgba(15,122,98,.08);  color:var(--teal); border-color:rgba(15,122,98,.35); }
+.verdict.absent { background:rgba(196,48,48,.08);  color:var(--red);  border-color:rgba(196,48,48,.35); }
+.verdict.neutral{ background:rgba(42,95,196,.08);  color:var(--blue); border-color:rgba(42,95,196,.35); }
+
+/* ── WINDOW SLIDER ── */
+.window-vis {
+  position:relative; margin:20px 0 8px;
+  display:flex; gap:0;
+}
+
+/* ── TAG ROW ── */
+.tag-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+
+/* ── DIVIDER ── */
+.divider { width:36px; height:1px; background:var(--amber); opacity:.4; margin:1.4rem 0; }
+
+/* ── CHAPTER DIVIDER ── */
+.chapter-divider {
+  max-width:960px; margin:0 auto 0;
+  padding:2rem 3rem 0;
+  border-top:2px solid var(--border);
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:none} }
+.hero > * { animation: fadeUp .65s ease both; }
+.hero > *:nth-child(1){animation-delay:.05s}
+.hero > *:nth-child(2){animation-delay:.15s}
+.hero > *:nth-child(3){animation-delay:.25s}
+.hero > *:nth-child(4){animation-delay:.35s}
+
+/* ── EQUILIBRIUM VIS ── */
+.eq-row { display:flex; gap:0; font-family:var(--mono); font-size:13px; }
+.eq-cell { min-width:44px; height:38px; display:flex; align-items:center; justify-content:center; border:0.5px solid var(--border2); transition:background .2s,color .2s; }
+.eq-pivot { background:rgba(107,63,160,.15); color:var(--purple); border-color:rgba(107,63,160,.3); font-weight:700; }
+.eq-left  { background:rgba(42,95,196,.08);  color:var(--blue); }
+.eq-right { background:rgba(15,122,98,.08);  color:var(--teal); }
+
+/* ── FOOTER ── */
+footer {
+  text-align:center; padding:2.5rem 3rem;
+  font-family:var(--mono); font-size:11px; color:var(--muted);
+  border-top:0.5px solid var(--border); letter-spacing:.06em;
+}
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav>
+  <span class="nav-brand">// DSA_NOTES</span>
+  <div class="nav-chapters">
+    <button class="chapter-btn active" onclick="switchChapter('arr')">Ch·1 Array Techniques</button>
+    <button class="chapter-btn" onclick="switchChapter('mat')">Ch·2 2D Matrix</button>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════
+     CHAPTER 1 — ARRAY TECHNIQUES
+═══════════════════════════════════════════════ -->
+<div class="chapter active" id="ch-arr">
+
+  <nav class="sub-nav">
+    <a href="#arr-concepts">Concepts</a>
+    <a href="#arr-q1">Q1 Reverse</a>
+    <a href="#arr-q2">Q2 Reverse Subarray</a>
+    <a href="#arr-q3">Q3 Prefix Sum</a>
+    <a href="#arr-q4">Q4 Range Queries</a>
+    <a href="#arr-q5">Q5 Equilibrium</a>
+    <a href="#arr-q6">Q6 Max Window</a>
+    <a href="#arr-q7">Q7 All Subarray Sums</a>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-eyebrow">Chapter 1</div>
+    <h1>Array <em>Techniques</em></h1>
+    <p>Two-pointer reversal, prefix sums, range queries, equilibrium index, sliding window, and the element contribution trick.</p>
+    <div class="hero-meta">
+      <span class="meta-tag">7 problems</span>
+      <span class="meta-tag">O(N) · O(N+Q)</span>
+      <span class="meta-tag">interactive</span>
+    </div>
+  </section>
+
+  <!-- Subarray Concepts -->
+  <section class="section" id="arr-concepts">
+    <div class="sec-header"><span class="sec-num">00</span><h2 class="sec-title">Subarray Basics</h2></div>
+    <p class="sec-desc">A subarray is a contiguous part of an array — every element must be adjacent.</p>
+    <div class="concept-grid">
+      <div class="concept-card">
+        <h3>Definition</h3>
+        <p>Contiguous slice. Full array and single elements qualify; skipping elements does not.</p>
+        <code>A[l : r]  where l ≤ r</code>
+      </div>
+      <div class="concept-card">
+        <h3>Count</h3>
+        <p>Total subarrays in A[N] is the sum 1+2+…+N.</p>
+        <code>N × (N+1) / 2</code>
+      </div>
+      <div class="concept-card">
+        <h3>Examples — {2,3,1,5}</h3>
+        <p>{2,3} ✓ &nbsp; {3,1} ✓ &nbsp; {2,3,1} ✓<br>{2,3,1,5} ✓ &nbsp; {3} ✓<br>{2,3,5} ✗ — not contiguous</p>
+      </div>
+      <div class="concept-card">
+        <h3>Contribution of A[i]</h3>
+        <p>Element at index i appears in all subarrays with l ≤ i ≤ r.</p>
+        <code>freq = (i+1) × (N−i)</code>
+      </div>
+    </div>
+  </section>
+
+  <!-- Q1: Reverse array -->
+  <section class="section" id="arr-q1">
+    <div class="sec-header"><span class="sec-num">Q1</span><h2 class="sec-title">Reverse Entire Array</h2></div>
+    <p class="sec-desc">Two-pointer swap from both ends inward. SC: O(1) — no extra array needed.</p>
+    <div class="ctrl-row">
+      <span class="ctrl-label">step</span>
+      <input type="range" id="rva-step" min="0" max="3" value="0" oninput="renderReverseArr()">
+      <span id="rva-steplab" class="chip chip-muted"></span>
+      <button onclick="rvaPlay()" style="font-family:var(--mono);font-size:11px;padding:5px 12px;border:0.5px solid var(--border2);border-radius:6px;background:var(--bg2);cursor:pointer;" id="rva-playbtn">▶ Play</button>
+    </div>
+    <div class="card">
+      <div class="card-label">Array — i &amp; j converge</div>
+      <div class="arr-wrap" id="rva-vis"></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="card-label">Algorithm</div>
+      <div class="formula-block">
+        i = 0,&nbsp; j = N−1<br>
+        <span class="m">while</span> i &lt; j:<br>
+        &nbsp;&nbsp;swap(A[i], A[j])<br>
+        &nbsp;&nbsp;i++,&nbsp; j--
+      </div>
+      <div class="tag-row">
+        <span class="chip chip-teal">TC: O(N)</span>
+        <span class="chip chip-muted">SC: O(1)</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Q2: Reverse subarray -->
+  <section class="section" id="arr-q2">
+    <div class="sec-header"><span class="sec-num">Q2</span><h2 class="sec-title">Reverse Subarray [s, e]</h2></div>
+    <p class="sec-desc">Same two-pointer technique, but pointers start at s and e instead of 0 and N−1.</p>
+    <div class="ctrl-row">
+      <span class="ctrl-label">s =</span>
+      <input type="number" id="rs-s" value="2" min="0" max="6" oninput="renderRevSub()">
+      <span class="ctrl-label">e =</span>
+      <input type="number" id="rs-e" value="5" min="0" max="7" oninput="renderRevSub()">
+    </div>
+    <div class="card">
+      <div class="card-label">A = {1, 2, 3, 4, 5, 6, 7, 8} — highlighted region is reversed</div>
+      <div id="rs-before" class="arr-wrap"></div>
+      <div style="font-family:var(--mono);font-size:11px;color:var(--muted);margin:8px 0 0">↓ after reverse</div>
+      <div id="rs-after" class="arr-wrap" style="margin-top:8px"></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="formula-block">
+        i = s,&nbsp; j = e<br>
+        <span class="m">while</span> i &lt; j:<br>
+        &nbsp;&nbsp;swap(A[i], A[j])<br>
+        &nbsp;&nbsp;i++,&nbsp; j--
+      </div>
+      <div class="tag-row">
+        <span class="chip chip-teal">TC: O(e−s)</span>
+        <span class="chip chip-muted">SC: O(1)</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Q3: Prefix sum -->
+  <section class="section" id="arr-q3">
+    <div class="sec-header"><span class="sec-num">Q3</span><h2 class="sec-title">Prefix Sum Array</h2></div>
+    <p class="sec-desc">pf[i] = sum of A[0..i]. Build once in O(N), then answer any range sum in O(1).</p>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-label">Original array A</div>
+        <div class="arr-wrap" id="pf-arrvis"></div>
+      </div>
+      <div class="card">
+        <div class="card-label">Prefix sum array pf — hover to inspect</div>
+        <div class="arr-wrap" id="pf-pfvis"></div>
+        <div style="margin-top:12px" id="pf-info">
+          <div class="result-label">pf[i]</div>
+          <div class="result-display" id="pf-val">—</div>
+          <div style="font-size:12px;color:var(--muted);font-family:var(--mono)" id="pf-breakdown"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="card-label">Recurrence</div>
+      <div class="formula-block">
+        pf[0] = A[0]<br>
+        pf[i] = <span class="a">pf[i−1]</span> + <span class="g">A[i]</span>&nbsp;&nbsp;<span class="m">for i ≥ 1</span>
+      </div>
+      <div class="tag-row">
+        <span class="chip chip-teal">TC: O(N)</span>
+        <span class="chip chip-muted">SC: O(N)</span>
+        <span class="chip chip-muted">HW: reduce to O(1)</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Q4: Range sum queries -->
+  <section class="section" id="arr-q4">
+    <div class="sec-header"><span class="sec-num">Q4</span><h2 class="sec-title">Range Sum Queries</h2></div>
+    <p class="sec-desc">Q queries each giving (L, R). Brute: O(NQ). With prefix sum: O(N + Q).</p>
+    <div class="ctrl-row">
+      <span class="ctrl-label">L =</span>
+      <input type="number" id="rq-l" value="3" min="0" max="9" oninput="renderRangeQ()">
+      <span class="ctrl-label">R =</span>
+      <input type="number" id="rq-r" value="6" min="0" max="9" oninput="renderRangeQ()">
+      <span class="ctrl-label">sum =</span>
+      <span class="result-display" id="rq-ans">—</span>
+    </div>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-label">A = {−3, 6, 2, 4, 5, 2, 8, −9, 3, 1}</div>
+        <div class="arr-wrap" id="rq-arr"></div>
+      </div>
+      <div class="card">
+        <div class="card-label">Prefix array pf — highlighted cells used</div>
+        <div class="arr-wrap" id="rq-pf"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="card-label">O(1) query using prefix sum</div>
+      <div class="formula-block">
+        sum(A[L:R]) = <span class="g">pf[R]</span> − <span class="r">pf[L−1]</span>&nbsp;&nbsp;<span class="m">if L &gt; 0</span><br>
+        sum(A[0:R]) = <span class="g">pf[R]</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="m">if L = 0</span>
+      </div>
+      <div class="tag-row">
+        <span class="chip chip-red">Brute: O(NQ)</span>
+        <span class="chip chip-teal">Prefix: O(N+Q)</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Q5: Equilibrium index -->
+  <section class="section" id="arr-q5">
+    <div class="sec-header"><span class="sec-num">Q5</span><h2 class="sec-title">Equilibrium Index</h2></div>
+    <p class="sec-desc">Index i is in equilibrium when sum(A[0..i−1]) == sum(A[i+1..N−1]). Count all such indices.</p>
+    <div class="ctrl-row">
+      <span class="ctrl-label">pivot index =</span>
+      <input type="range" id="eq-idx" min="0" max="3" value="2" oninput="renderEq()">
+      <span id="eq-idxval" class="chip chip-muted"></span>
+      <span id="eq-verdict" class="verdict neutral"></span>
+    </div>
+    <div class="card">
+      <div class="card-label">A = {−3, 2, 4, −13} — left (blue) vs right (teal) of pivot (purple)</div>
+      <div style="padding-top:8px" id="eq-vis"></div>
+      <div style="display:flex;gap:24px;margin-top:12px;font-family:var(--mono);font-size:13px">
+        <div>lsum = <span id="eq-lsum" style="color:var(--blue);font-weight:600">—</span></div>
+        <div>rsum = <span id="eq-rsum" style="color:var(--teal);font-weight:600">—</span></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="card-label">Optimised using prefix sum — O(N)</div>
+      <div class="formula-block">
+        lsum(i)   = pf[i−1]&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="m"># i &gt; 0</span><br>
+        rsum(i)   = pf[N−1] − pf[i]&nbsp;&nbsp;&nbsp;<span class="m"># right of i</span><br>
+        equilibrium iff lsum == rsum<br><br>
+        <span class="m">Edge: i=0 → check pf[N−1]−pf[0] == 0</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Q6: Max subarray sum of size k -->
+  <section class="section" id="arr-q6">
+    <div class="sec-header"><span class="sec-num">Q6</span><h2 class="sec-title">Max Subarray Sum of Size k</h2></div>
+    <p class="sec-desc">Sliding window: build the first window, then slide — subtract the leaving element, add the entering one.</p>
+    <div class="ctrl-row">
+      <span class="ctrl-label">window size k =</span>
+      <input type="number" id="sw-k" value="5" min="1" max="10" oninput="renderSlide()">
+      <span class="ctrl-label">window start =</span>
+      <input type="range" id="sw-pos" min="0" max="5" value="0" oninput="renderSlide()">
+      <span id="sw-sum" class="chip chip-amber"></span>
+      <span id="sw-max" class="chip chip-teal"></span>
+    </div>
+    <div class="card">
+      <div class="card-label">A = {−3, 4, −2, 5, 3, −2, 8, 2, −1, 4}</div>
+      <div class="arr-wrap" id="sw-vis"></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="card-label">Sliding window algorithm — SC: O(1)</div>
+      <div class="formula-block">
+        <span class="m"># Build first window</span><br>
+        <span class="m">for</span> i in [0, k): sum += A[i]<br>
+        maxsum = sum<br><br>
+        <span class="m"># Slide</span><br>
+        l = 1,&nbsp; r = k<br>
+        <span class="m">while</span> r ≤ N−1:<br>
+        &nbsp;&nbsp;sum += <span class="g">A[r]</span> − <span class="r">A[l−1]</span>&nbsp;<span class="m"># add right, drop left</span><br>
+        &nbsp;&nbsp;maxsum = max(maxsum, sum)<br>
+        &nbsp;&nbsp;l++,&nbsp; r++
+      </div>
+      <div class="tag-row">
+        <span class="chip chip-teal">TC: O(N)</span>
+        <span class="chip chip-muted">SC: O(1)</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Q7: Sum of all subarray sums + contribution -->
+  <section class="section" id="arr-q7">
+    <div class="sec-header"><span class="sec-num">Q7</span><h2 class="sec-title">Sum of All Subarray Sums</h2></div>
+    <p class="sec-desc">Instead of enumerating every subarray, compute each element's contribution: how many subarrays contain it?</p>
+    <div class="card-grid" style="align-items:start">
+      <div class="card">
+        <div class="card-label">A = {2, 3, 1, 5} — click a cell</div>
+        <div class="arr-wrap" id="sa-vis"></div>
+        <div style="margin-top:14px">
+          <div class="result-label">total sum of all subarray sums</div>
+          <div class="result-display" id="sa-total">—</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">Element contribution</div>
+        <div class="info-box" id="sa-box">
+          <div style="color:var(--muted)">Click any cell to compute its contribution.</div>
+        </div>
+        <div class="formula-block" style="margin-top:12px">
+          l-choices = <span class="b">(i+1)</span>&nbsp;&nbsp;<span class="m">(start anywhere 0..i)</span><br>
+          r-choices = <span class="g">(N−i)</span>&nbsp;&nbsp;<span class="m">(end anywhere i..N−1)</span><br>
+          freq = (i+1) × (N−i)<br>
+          <span class="a">contrib</span> = freq × A[i]
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="card-grid" style="align-items:center">
+        <div>
+          <div class="card-label">Brute force — O(N²)</div>
+          <div class="formula-block">
+            ans = 0<br>
+            <span class="m">for</span> l in [0, N):<br>
+            &nbsp;&nbsp;<span class="m">for</span> r in [l, N):<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;sum = pf[r] − (l&gt;0 ? pf[l−1] : 0)<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;ans += sum
+          </div>
+        </div>
+        <div>
+          <div class="card-label">Contribution technique — O(N)</div>
+          <div class="formula-block blue-accent">
+            ans = 0<br>
+            <span class="m">for</span> i in [0, N):<br>
+            &nbsp;&nbsp;freq = <span class="b">(i+1)</span> × <span class="g">(N−i)</span><br>
+            &nbsp;&nbsp;ans += freq × A[i]
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div><!-- /ch-arr -->
+
+<!-- ═══════════════════════════════════════════════
+     CHAPTER 2 — 2D MATRIX
+═══════════════════════════════════════════════ -->
+<div class="chapter" id="ch-mat">
+
+  <nav class="sub-nav">
+    <a href="#mat-concepts">Concepts</a>
+    <a href="#mat-q1">Q1 Submatrix sum</a>
+    <a href="#mat-q2">Q2 All submatrix sums</a>
+    <a href="#mat-q3">Q3 Max sorted</a>
+    <a href="#mat-q4">Q4 Search</a>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-eyebrow">Chapter 2</div>
+    <h1>Advanced <em>2D Matrix</em></h1>
+    <p>Submatrix queries, 2D prefix sums, contribution technique, suffix sum optimization, and staircase search.</p>
+    <div class="hero-meta">
+      <span class="meta-tag">4 problems</span>
+      <span class="meta-tag">O(MN) · O(M+N)</span>
+      <span class="meta-tag">interactive</span>
+    </div>
+  </section>
+
+  <!-- Concepts -->
+  <section class="section" id="mat-concepts">
+    <div class="sec-header"><span class="sec-num blue">00</span><h2 class="sec-title">Core Concepts</h2></div>
+    <p class="sec-desc">A submatrix is the 2D equivalent of a subarray — a contiguous rectangle defined by TL and BR corners.</p>
+    <div class="concept-grid">
+      <div class="concept-card blue-top"><h3>1D Subarray</h3><p>Continuous slice. Defined by [l, r].</p><code>A[l:r]   l ≤ r</code></div>
+      <div class="concept-card blue-top"><h3>2D Submatrix</h3><p>Contiguous rectangle. Defined by TL and BR.</p><code>TL(x₁,y₁)→BR(x₂,y₂)</code></div>
+      <div class="concept-card blue-top"><h3>Constraints</h3><p>Row and column indices must be non-decreasing.</p><code>x₁≤x₂ &amp;&amp; y₁≤y₂</code></div>
+      <div class="concept-card blue-top"><h3>Prefix Matrix</h3><p>pf[i][j] = sum from A[0,0] to A[i,j].</p><code>pf[i][j]=sum(A[0,0]…A[i,j])</code></div>
+    </div>
+    <div class="card">
+      <div class="card-label">Building the 2D prefix matrix — two passes</div>
+      <div class="formula-block blue-accent">
+        <span class="m"># Pass 1 — row-wise</span><br>
+        A[i][j] += A[i][j−1]&nbsp;&nbsp;<span class="m">for j ≥ 1</span><br><br>
+        <span class="m"># Pass 2 — column-wise</span><br>
+        A[j][i] += A[j−1][i]&nbsp;&nbsp;<span class="m">for j ≥ 1</span>
+      </div>
+      <div class="tag-row"><span class="chip chip-muted">TC: O(MN)</span><span class="chip chip-muted">SC: O(1) in-place</span></div>
+    </div>
+  </section>
+
+  <!-- Q1 -->
+  <section class="section" id="mat-q1">
+    <div class="sec-header"><span class="sec-num blue">Q1</span><h2 class="sec-title">Submatrix Sum Queries</h2></div>
+    <p class="sec-desc">O(1) per query after O(MN) preprocessing via inclusion-exclusion.</p>
+    <div class="ctrl-row">
+      <span class="ctrl-label">query ›</span>
+      <select id="mq1sel" onchange="renderMQ1()">
+        <option value="0">TL(2,1) → BR(4,2)</option>
+        <option value="1">TL(1,1) → BR(3,3)</option>
+      </select>
+      <span class="ctrl-label">sum =</span>
+      <span class="result-display" id="mq1-ans">—</span>
+    </div>
+    <div class="card-grid">
+      <div class="card"><div class="card-label">Matrix A</div><div class="mat-wrap"><table class="mat" id="mq1A"></table></div></div>
+      <div class="card">
+        <div class="card-label">Prefix matrix pf</div>
+        <div class="mat-wrap"><table class="mat" id="mq1pf"></table></div>
+        <div style="margin-top:10px;font-family:var(--mono);font-size:11px;color:var(--muted)">
+          <span style="display:inline-block;width:10px;height:10px;background:rgba(15,122,98,.25);margin-right:4px;border-radius:2px"></span>pf[a₂,b₂]&nbsp;
+          <span style="display:inline-block;width:10px;height:10px;background:rgba(196,48,48,.18);margin:0 4px 0 8px;border-radius:2px"></span>subtract&nbsp;
+          <span style="display:inline-block;width:10px;height:10px;background:rgba(42,95,196,.18);margin:0 4px 0 8px;border-radius:2px"></span>add back
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="formula-block blue-accent">
+        sum = <span class="g">pf[a₂,b₂]</span> − <span class="r">pf[a₂,b₁−1]</span> − <span class="r">pf[a₁−1,b₂]</span> + <span class="b">pf[a₁−1,b₁−1]</span>
+      </div>
+      <div class="tag-row"><span class="chip chip-muted">Preprocess: O(MN)</span><span class="chip chip-teal">Query: O(1)</span><span class="chip chip-muted">Total: O(Q+MN)</span></div>
+    </div>
+  </section>
+
+  <!-- Q2 -->
+  <section class="section" id="mat-q2">
+    <div class="sec-header"><span class="sec-num blue">Q2</span><h2 class="sec-title">Sum of All Submatrix Sums</h2></div>
+    <p class="sec-desc">Contribution of A[i][j] = TL-choices × BR-choices × A[i][j]. O(MN) instead of O(M²N²).</p>
+    <div class="card-grid" style="align-items:start">
+      <div class="card">
+        <div class="card-label">Matrix — click a cell</div>
+        <div class="mat-wrap"><table class="mat" id="mq2mat"></table></div>
+        <div style="margin-top:12px"><div class="result-label">total</div><div class="result-display" id="mq2-total">—</div></div>
+      </div>
+      <div class="card">
+        <div class="card-label">Contribution breakdown</div>
+        <div class="info-box" id="mq2-box"><div style="color:var(--muted)">Click a cell.</div></div>
+        <div class="formula-block" style="margin-top:12px">
+          TL = (i+1)(j+1)&nbsp;&nbsp;BR = (M−i)(N−j)<br>
+          freq = TL × BR<br>
+          <span class="a">contrib</span> = freq × A[i][j]
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Q3 -->
+  <section class="section" id="mat-q3">
+    <div class="sec-header"><span class="sec-num blue">Q3</span><h2 class="sec-title">Maximum Submatrix Sum (Sorted)</h2></div>
+    <p class="sec-desc">Row &amp; column sorted matrix — optimal submatrix always extends to bottom-right corner. Max suffix sum = answer.</p>
+    <div class="card-grid" style="align-items:start">
+      <div class="card"><div class="card-label">Original A</div><div class="mat-wrap"><table class="mat" id="mq3A"></table></div></div>
+      <div class="card">
+        <div class="card-label">Suffix sum — click any cell</div>
+        <div class="mat-wrap"><table class="mat" id="mq3sf" onclick="mq3click(event)"></table></div>
+        <div style="margin-top:10px"><div class="result-label">sum (TL→ bottom-right)</div><div class="result-display" id="mq3-val">—</div><div style="font-family:var(--mono);font-size:11px;color:var(--muted)" id="mq3-tl"></div></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="formula-block blue-accent">
+        <span class="m"># Build suffix (right→left, then bottom→top)</span><br>
+        for i: A[i][j] += A[i][j+1] (j from N-2 to 0)<br>
+        for j: A[i][j] += A[i+1][j] (i from M-2 to 0)<br>
+        <span class="a">answer = max(suffix matrix)</span>
+      </div>
+      <div class="tag-row"><span class="chip chip-teal">TC: O(MN)</span><span class="chip chip-muted">SC: O(1) in-place</span></div>
+    </div>
+  </section>
+
+  <!-- Q4 -->
+  <section class="section" id="mat-q4">
+    <div class="sec-header"><span class="sec-num blue">Q4</span><h2 class="sec-title">Search in Sorted Matrix</h2></div>
+    <p class="sec-desc">Every row and column sorted. Start at top-right corner and staircase-search in O(M+N).</p>
+    <div class="ctrl-row">
+      <span class="ctrl-label">target k =</span>
+      <input type="number" id="mq4k" value="25" oninput="mq4search()">
+      <div id="mq4-verdict"></div>
+    </div>
+    <div class="card-grid" style="align-items:start">
+      <div class="card"><div class="card-label">Staircase path highlighted</div><div class="mat-wrap"><table class="mat" id="mq4mat"></table></div></div>
+      <div class="card">
+        <div class="card-label">Algorithm</div>
+        <div class="algo-step"><span class="step-num">1</span><span>Brute iterate — O(MN)</span></div>
+        <div class="algo-step"><span class="step-num">2</span><span>Binary search each row — O(N·log M)</span></div>
+        <div class="algo-step active"><span class="step-num">3</span><span>Start top-right, staircase — O(M+N) ✓</span></div>
+        <div class="formula-block blue-accent" style="margin-top:12px">
+          i=0, j=N−1<br>
+          <span class="m">while</span> i&lt;M and j≥0:<br>
+          &nbsp;&nbsp;<span class="m">if</span> A[i][j]==k: <span class="g">return True</span><br>
+          &nbsp;&nbsp;<span class="m">elif</span> A[i][j]&lt;k: i++<br>
+          &nbsp;&nbsp;<span class="m">else</span>: j--<br>
+          <span class="r">return False</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</div><!-- /ch-mat -->
+
+<footer>DSA Notes — Array Techniques &amp; 2D Matrix &nbsp;·&nbsp; Interactive Reference</footer>
+
+<script>
+/* ════════════════════════════
+   UTILS
+════════════════════════════ */
+function makePF1D(A) {
+  const pf = [...A];
+  for(let i=1;i<pf.length;i++) pf[i]+=pf[i-1];
+  return pf;
+}
+function makePF2D(A) {
+  const M=A.length,N=A[0].length, pf=A.map(r=>[...r]);
+  for(let i=0;i<M;i++) for(let j=1;j<N;j++) pf[i][j]+=pf[i][j-1];
+  for(let j=0;j<N;j++) for(let i=1;i<M;i++) pf[i][j]+=pf[i-1][j];
+  return pf;
+}
+function pfQ2D(pf,r1,c1,r2,c2) {
+  let s=pf[r2][c2];
+  if(c1>0) s-=pf[r2][c1-1];
+  if(r1>0) s-=pf[r1-1][c2];
+  if(r1>0&&c1>0) s+=pf[r1-1][c1-1];
+  return s;
+}
+function makeSuffix2D(A) {
+  const M=A.length,N=A[0].length,sf=A.map(r=>[...r]);
+  for(let i=0;i<M;i++) for(let j=N-2;j>=0;j--) sf[i][j]+=sf[i][j+1];
+  for(let j=0;j<N;j++) for(let i=M-2;i>=0;i--) sf[i][j]+=sf[i+1][j];
+  return sf;
+}
+function renderArr(el, data, clsFn, idFn, clickStr) {
+  const idxRow = document.createElement('div');
+  idxRow.className='arr-row';
+  idxRow.style.cssText='padding-top:0;gap:0;';
+  const valRow = document.createElement('div');
+  valRow.className='arr-row';
+  data.forEach((v,i)=>{
+    const ic=document.createElement('div');
+    ic.style.cssText=`min-width:44px;text-align:center;font-family:var(--mono);font-size:11px;color:var(--muted);`;
+    ic.textContent=i;
+    idxRow.appendChild(ic);
+    const vc=document.createElement('div');
+    vc.className='arr-cell'+(clsFn?' '+clsFn(i):'');
+    if(idFn) vc.id=idFn(i);
+    if(clickStr) vc.setAttribute('onclick',clickStr+'('+i+')');
+    vc.textContent=v;
+    valRow.appendChild(vc);
+  });
+  el.innerHTML='';
+  el.appendChild(idxRow);
+  el.appendChild(valRow);
+}
+function renderMat(el,data,clsFn,idFn,clickFn) {
+  const M=data.length,N=data[0].length;
+  let h='<tr><td class="hdr"></td>';
+  for(let j=0;j<N;j++) h+=`<td class="hdr">${j}</td>`;
+  h+='</tr>';
+  for(let i=0;i<M;i++){
+    h+=`<tr><td class="hdr">${i}</td>`;
+    for(let j=0;j<N;j++){
+      const cls=clsFn?clsFn(i,j):'';
+      const id=idFn?`id="${idFn(i,j)}"` :'';
+      const oc=clickFn?`onclick="${clickFn}(${i},${j})"` :'';
+      h+=`<td class="${cls}" ${id} ${oc}>${data[i][j]}</td>`;
+    }
+    h+='</tr>';
+  }
+  el.innerHTML=h;
+}
+
+/* ════════════════════════════
+   CHAPTER SWITCH
+════════════════════════════ */
+function switchChapter(id) {
+  document.querySelectorAll('.chapter').forEach(c=>c.classList.remove('active'));
+  document.querySelectorAll('.chapter-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('ch-'+id).classList.add('active');
+  document.querySelectorAll('.chapter-btn').forEach(b=>{
+    if(b.textContent.toLowerCase().includes(id==='arr'?'array':'matrix')) b.classList.add('active');
+  });
+  window.scrollTo({top:0,behavior:'instant'});
+  setTimeout(initVisible,100);
+}
+
+/* ════════════════════════════
+   SCROLL REVEAL
+════════════════════════════ */
+const observer = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+},{threshold:0.06});
+function initVisible() {
+  document.querySelectorAll('.section').forEach(s=>observer.observe(s));
+}
+initVisible();
+
+/* ════════════════════════════
+   Q1 — REVERSE ARRAY
+════════════════════════════ */
+const RVA = [1,2,3,4,5,6];
+let rvaTimer=null;
+function renderReverseArr() {
+  const step=parseInt(document.getElementById('rva-step').value);
+  const A=[...RVA];
+  const N=A.length;
+  const steps=[];
+  let ii=0,jj=N-1;
+  while(ii<jj){ steps.push({i:ii,j:jj}); [A[ii],A[jj]]=[A[jj],A[ii]]; ii++;jj--; }
+  // current state
+  let arr=[...RVA]; let ci=-1,cj=-1;
+  for(let s=0;s<step&&s<steps.length;s++){[arr[steps[s].i],arr[steps[s].j]]=[arr[steps[s].j],arr[steps[s].i]];}
+  if(step<steps.length){ci=steps[step].i;cj=steps[step].j;}
+  const vis=document.getElementById('rva-vis');
+  renderArr(vis,arr,(i)=>{
+    if(i===ci) return 'hl-amber';
+    if(i===cj) return 'hl-teal';
+    return '';
+  });
+  const lab=document.getElementById('rva-steplab');
+  if(step<steps.length) lab.textContent=`swap A[${ci}]↔A[${cj}]`;
+  else lab.textContent='done ✓';
+  document.getElementById('rva-step').max=steps.length;
+}
+function rvaPlay(){
+  if(rvaTimer) return;
+  const sl=document.getElementById('rva-step');
+  sl.value=0; renderReverseArr();
+  document.getElementById('rva-playbtn').disabled=true;
+  rvaTimer=setInterval(()=>{
+    sl.value=parseInt(sl.value)+1;
+    renderReverseArr();
+    if(parseInt(sl.value)>=parseInt(sl.max)){clearInterval(rvaTimer);rvaTimer=null;document.getElementById('rva-playbtn').disabled=false;}
+  },700);
+}
+renderReverseArr();
+
+/* ════════════════════════════
+   Q2 — REVERSE SUBARRAY
+════════════════════════════ */
+function renderRevSub(){
+  const orig=[1,2,3,4,5,6,7,8];
+  let s=parseInt(document.getElementById('rs-s').value);
+  let e=parseInt(document.getElementById('rs-e').value);
+  s=Math.max(0,Math.min(s,orig.length-1));
+  e=Math.max(s,Math.min(e,orig.length-1));
+  renderArr(document.getElementById('rs-before'),orig,i=>{
+    if(i>=s&&i<=e) return 'hl-sub'; return '';
+  });
+  const after=[...orig];
+  let ii=s,jj=e;
+  while(ii<jj){[after[ii],after[jj]]=[after[jj],after[ii]];ii++;jj--;}
+  renderArr(document.getElementById('rs-after'),after,i=>{
+    if(i>=s&&i<=e) return 'hl-teal'; return '';
+  });
+}
+renderRevSub();
+
+/* ════════════════════════════
+   Q3 — PREFIX SUM
+════════════════════════════ */
+const PF_A=[3,1,-2,4,6,9,1,2];
+const PF_pf=makePF1D(PF_A);
+function renderPF(){
+  renderArr(document.getElementById('pf-arrvis'),PF_A,()=>'');
+  const pfEl=document.getElementById('pf-pfvis');
+  renderArr(pfEl,PF_pf,i=>'clickable',i=>`pf-cell-${i}`);
+  pfEl.querySelectorAll('.arr-cell').forEach((c,i)=>{
+    c.addEventListener('mouseenter',()=>hoverPF(i));
+    c.addEventListener('mouseleave',()=>{
+      document.getElementById('pf-val').textContent='—';
+      document.getElementById('pf-breakdown').textContent='';
+      pfEl.querySelectorAll('.arr-cell').forEach(cc=>cc.className='arr-cell');
+    });
+  });
+}
+function hoverPF(i){
+  document.getElementById('pf-val').textContent=PF_pf[i];
+  const parts=PF_A.slice(0,i+1).join(' + ');
+  document.getElementById('pf-breakdown').textContent=`= ${parts}`;
+  document.getElementById('pf-pfvis').querySelectorAll('.arr-cell').forEach((c,j)=>{
+    c.className='arr-cell'+(j<=i?' hl-amber':' clickable');
+  });
+}
+renderPF();
+
+/* ════════════════════════════
+   Q4 — RANGE QUERIES
+════════════════════════════ */
+const RQ_A=[-3,6,2,4,5,2,8,-9,3,1];
+const RQ_pf=makePF1D(RQ_A);
+function renderRangeQ(){
+  let L=parseInt(document.getElementById('rq-l').value);
+  let R=parseInt(document.getElementById('rq-r').value);
+  L=Math.max(0,Math.min(L,9)); R=Math.max(L,Math.min(R,9));
+  const sum=L===0?RQ_pf[R]:RQ_pf[R]-RQ_pf[L-1];
+  document.getElementById('rq-ans').textContent=sum;
+  renderArr(document.getElementById('rq-arr'),RQ_A,(i)=>{
+    if(i>=L&&i<=R) return 'hl-amber'; return '';
+  });
+  renderArr(document.getElementById('rq-pf'),RQ_pf,(i)=>{
+    if(i===R) return 'hl-teal';
+    if(L>0&&i===L-1) return 'hl-red';
+    return '';
+  });
+}
+renderRangeQ();
+
+/* ════════════════════════════
+   Q5 — EQUILIBRIUM
+════════════════════════════ */
+const EQ_A=[-3,2,4,-13];
+function renderEq(){
+  const idx=parseInt(document.getElementById('eq-idx').value);
+  document.getElementById('eq-idxval').textContent=`i = ${idx}`;
+  const lsum=EQ_A.slice(0,idx).reduce((a,b)=>a+b,0);
+  const rsum=EQ_A.slice(idx+1).reduce((a,b)=>a+b,0);
+  document.getElementById('eq-lsum').textContent=lsum;
+  document.getElementById('eq-rsum').textContent=rsum;
+  const eq=(lsum===rsum);
+  const v=document.getElementById('eq-verdict');
+  v.className='verdict '+(eq?'found':'absent');
+  v.textContent=eq?'✓ Equilibrium':'✗ Not equilibrium';
+  const vis=document.getElementById('eq-vis');
+  vis.innerHTML='';
+  const row=document.createElement('div'); row.className='eq-row';
+  EQ_A.forEach((v,i)=>{
+    const c=document.createElement('div');
+    c.className='eq-cell'+(i<idx?' eq-left':i===idx?' eq-pivot':' eq-right');
+    c.textContent=v; row.appendChild(c);
+  });
+  vis.appendChild(row);
+}
+renderEq();
+
+/* ════════════════════════════
+   Q6 — SLIDING WINDOW
+════════════════════════════ */
+const SW_A=[-3,4,-2,5,3,-2,8,2,-1,4];
+const SW_pf=makePF1D(SW_A);
+function pfRange(l,r){return l===0?SW_pf[r]:SW_pf[r]-SW_pf[l-1];}
+function renderSlide(){
+  const N=SW_A.length;
+  let k=parseInt(document.getElementById('sw-k').value);
+  k=Math.max(1,Math.min(k,N));
+  const maxPos=N-k;
+  document.getElementById('sw-pos').max=maxPos;
+  let pos=parseInt(document.getElementById('sw-pos').value);
+  pos=Math.min(pos,maxPos);
+  document.getElementById('sw-pos').value=pos;
+  const l=pos, r=pos+k-1;
+  const curSum=pfRange(l,r);
+  let maxSum=-Infinity,ml=0;
+  for(let s=0;s<=N-k;s++){const sm=pfRange(s,s+k-1);if(sm>maxSum){maxSum=sm;ml=s;}}
+  document.getElementById('sw-sum').textContent=`window sum = ${curSum}`;
+  document.getElementById('sw-max').textContent=`max sum = ${maxSum} at [${ml},${ml+k-1}]`;
+  renderArr(document.getElementById('sw-vis'),SW_A,(i)=>{
+    if(i===ml&&pos===ml) return 'hl-max';
+    if(i>=l&&i<=r) return 'hl-amber';
+    return '';
+  });
+}
+renderSlide();
+
+/* ════════════════════════════
+   Q7 — ALL SUBARRAY SUMS
+════════════════════════════ */
+const SA_A=[2,3,1,5];
+function renderSA(){
+  const N=SA_A.length;
+  let total=0;
+  SA_A.forEach((v,i)=>{total+=v*(i+1)*(N-i);});
+  document.getElementById('sa-total').textContent=total;
+  const vis=document.getElementById('sa-vis');
+  renderArr(vis,SA_A,(i)=>'clickable',i=>`sa-c${i}`,'saClick');
+}
+function saClick(i){
+  const N=SA_A.length;
+  const lc=i+1, rc=N-i, freq=lc*rc, contrib=freq*SA_A[i];
+  document.querySelectorAll('#sa-vis .arr-cell').forEach((c,j)=>{
+    c.className='arr-cell'+(j===i?' hl-max':' clickable');
+  });
+  document.getElementById('sa-box').innerHTML=`
+    <div style="font-size:12px;color:var(--muted);margin-bottom:8px">A[${i}] = ${SA_A[i]}</div>
+    <div style="font-size:13px;color:var(--muted)">l-choices&nbsp;= (${i}+1) = <span style="color:var(--blue)">${lc}</span></div>
+    <div style="font-size:13px;color:var(--muted);margin-top:4px">r-choices&nbsp;= (${N}−${i}) = <span style="color:var(--teal)">${rc}</span></div>
+    <div style="font-size:13px;color:var(--muted);margin-top:4px">freq = ${lc}×${rc} = ${freq}</div>
+    <div style="margin-top:10px;border-top:0.5px solid var(--border);padding-top:8px">
+      <div style="font-size:11px;font-family:var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px">contribution</div>
+      <div class="info-val">${freq}×${SA_A[i]} = ${contrib}</div>
+    </div>`;
+}
+renderSA();
+
+/* ════════════════════════════
+   MAT Q1
+════════════════════════════ */
+const MQ1_A=[[2,-1,3,2],[3,2,6,2],[10,9,8,2],[4,-1,2,3],[3,2,6,9]];
+const MQ1_Q=[{r1:2,c1:1,r2:4,c2:2},{r1:1,c1:1,r2:3,c2:3}];
+function renderMQ1(){
+  const qi=parseInt(document.getElementById('mq1sel').value);
+  const q=MQ1_Q[qi];
+  const pf=makePF2D(MQ1_A);
+  const ans=pfQ2D(pf,q.r1,q.c1,q.r2,q.c2);
+  document.getElementById('mq1-ans').textContent=ans;
+  renderMat(document.getElementById('mq1A'),MQ1_A,(i,j)=>(i>=q.r1&&i<=q.r2&&j>=q.c1&&j<=q.c2)?'hl-query':'');
+  renderMat(document.getElementById('mq1pf'),pf,(i,j)=>{
+    if(i===q.r2&&j===q.c2) return 'hl-main';
+    if(q.c1>0&&i===q.r2&&j===q.c1-1) return 'hl-sub';
+    if(q.r1>0&&i===q.r1-1&&j===q.c2) return 'hl-sub';
+    if(q.r1>0&&q.c1>0&&i===q.r1-1&&j===q.c1-1) return 'hl-add';
+    return '';
+  });
+}
+renderMQ1();
+
+/* ════════════════════════════
+   MAT Q2
+════════════════════════════ */
+const MQ2_A=[[3,1],[-1,-2],[2,4]];
+function renderMQ2(){
+  const M=MQ2_A.length,N=MQ2_A[0].length;
+  let total=0;
+  for(let i=0;i<M;i++) for(let j=0;j<N;j++) total+=(i+1)*(j+1)*(M-i)*(N-j)*MQ2_A[i][j];
+  document.getElementById('mq2-total').textContent=total;
+  renderMat(document.getElementById('mq2mat'),MQ2_A,()=>'clickable',()=>null,'mq2click');
+}
+function mq2click(ri,ci){
+  const M=MQ2_A.length,N=MQ2_A[0].length;
+  renderMat(document.getElementById('mq2mat'),MQ2_A,(i,j)=>(i===ri&&j===ci)?'hl-contrib':'clickable',()=>null,'mq2click');
+  const tl=(ri+1)*(ci+1),br=(M-ri)*(N-ci),freq=tl*br,contrib=freq*MQ2_A[ri][ci];
+  document.getElementById('mq2-box').innerHTML=`
+    <div style="font-size:12px;color:var(--muted);margin-bottom:8px">A[${ri}][${ci}] = ${MQ2_A[ri][ci]}</div>
+    <div style="font-size:13px;color:var(--muted)">TL = (${ri}+1)×(${ci}+1) = <span style="color:var(--amber)">${tl}</span></div>
+    <div style="font-size:13px;color:var(--muted);margin-top:4px">BR = (${M}−${ri})×(${N}−${ci}) = <span style="color:var(--teal)">${br}</span></div>
+    <div style="font-size:13px;color:var(--muted);margin-top:4px">freq = ${tl}×${br} = ${freq}</div>
+    <div style="margin-top:10px;border-top:0.5px solid var(--border);padding-top:8px">
+      <div style="font-size:11px;font-family:var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px">contribution</div>
+      <div class="info-val">${contrib}</div>
+    </div>`;
+}
+renderMQ2();
+
+/* ════════════════════════════
+   MAT Q3
+════════════════════════════ */
+const MQ3_A=[[-10,-6,-2,1],[-5,-4,4,5],[-3,0,6,20],[2,5,10,25]];
+let mq3sf;
+function renderMQ3(){
+  mq3sf=makeSuffix2D(MQ3_A);
+  let mx=-Infinity,mi=0,mj=0;
+  for(let i=0;i<mq3sf.length;i++) for(let j=0;j<mq3sf[0].length;j++) if(mq3sf[i][j]>mx){mx=mq3sf[i][j];mi=i;mj=j;}
+  document.getElementById('mq3-val').textContent=mx;
+  document.getElementById('mq3-tl').textContent=`TL(${mi},${mj}) → BR(${MQ3_A.length-1},${MQ3_A[0].length-1})`;
+  renderMat(document.getElementById('mq3A'),MQ3_A,()=>'');
+  renderMat(document.getElementById('mq3sf'),mq3sf,(i,j)=>i===mi&&j===mj?'hl-max':'clickable');
+}
+function mq3click(e){
+  const td=e.target.closest('td'); if(!td||td.classList.contains('hdr')) return;
+  const tr=td.parentNode, tbody=tr.parentNode;
+  const ri=Array.from(tbody.children).indexOf(tr)-1;
+  const ci=Array.from(tr.children).indexOf(td)-1;
+  if(ri<0||ci<0) return;
+  document.getElementById('mq3-val').textContent=mq3sf[ri][ci];
+  document.getElementById('mq3-tl').textContent=`TL(${ri},${ci}) → BR(${MQ3_A.length-1},${MQ3_A[0].length-1})`;
+  renderMat(document.getElementById('mq3sf'),mq3sf,(i,j)=>i===ri&&j===ci?'hl-max':'clickable');
+}
+renderMQ3();
+
+/* ════════════════════════════
+   MAT Q4
+════════════════════════════ */
+const MQ4_A=[[-1,2,4,5,9,11],[1,4,7,8,10,11],[3,7,9,10,12,18],[6,10,12,14,16,20],[9,13,16,19,22,26],[11,15,19,21,24,27],[14,20,25,29,31,31]];
+function mq4search(){
+  const k=parseInt(document.getElementById('mq4k').value)||0;
+  const M=MQ4_A.length,N=MQ4_A[0].length;
+  const path=[]; let i=0,j=N-1,found=false;
+  while(i<M&&j>=0){
+    path.push(`${i},${j}`);
+    if(MQ4_A[i][j]===k){found=true;break;}
+    else if(MQ4_A[i][j]<k) i++; else j--;
+  }
+  const last=path[path.length-1]; const ps=new Set(path);
+  const v=document.getElementById('mq4-verdict');
+  v.innerHTML=found?`<span class="verdict found">✓ Found at (${last})</span>`:`<span class="verdict absent">✗ Not found</span>`;
+  renderMat(document.getElementById('mq4mat'),MQ4_A,(i,j)=>{
+    const key=`${i},${j}`;
+    if(found&&key===last) return 'hl-found';
+    if(ps.has(key)) return 'hl-path';
+    if(i===0&&j===N-1&&!ps.has(key)) return 'hl-start';
+    return '';
+  });
+}
+mq4search();
+</script>
+</body>
+</html>
